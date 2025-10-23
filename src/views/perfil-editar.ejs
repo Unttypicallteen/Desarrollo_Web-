@@ -1,0 +1,106 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Editar perfil · NOVAPET</title>
+  <link rel="stylesheet" href="/css/perfil.css" />
+</head>
+<body class="page-dashboard">
+  <!-- TOP -->
+  <header class="dash-top">
+    <div class="dash-top__inner">
+      <a class="dash-brand" href="/dashboard" aria-label="Inicio">
+        <img src="/img/logo.jpg" alt="NOVAPET" />
+      </a>
+      <div class="user">
+        <span class="user__hello">Hola,</span>
+        <button class="user__btn" id="userMenuBtn" aria-haspopup="true" aria-expanded="false">
+          <%= userName || 'Mariana' %>
+          <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true">
+            <path d="M5 7l5 6 5-6" fill="none" stroke="currentColor" stroke-width="2"/>
+          </svg>
+        </button>
+        <nav class="user__menu" id="userMenu" aria-label="Menú de usuario">
+          <a href="/perfil/info">Ver perfil</a>
+          <a href="/logout">Cerrar sesión</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+  <div class="dash-sep"></div>
+
+  <main class="perfil-edit">
+    <h1 class="perfil-edit__title">Tu información en un solo lugar</h1>
+
+    <section class="perfil-edit__card">
+      <!-- Ilustración -->
+      <figure class="perfil-edit__media">
+        <img src="/img/perfil/user/mari.png" alt="Editar perfil" />
+      </figure>
+
+      <!-- Formulario -->
+      <form class="perfil-edit__form" id="formEditar" action="/perfil/editar" method="post">
+        <label class="perfil-edit__label">Ingresa tu Nuevo Correo</label>
+        <input class="perfil-edit__input" type="email" name="email" placeholder="nombre@dominio.com" required>
+
+        <label class="perfil-edit__label">Ingresa tu Nueva Contraseña</label>
+        <input class="perfil-edit__input" type="password" name="pass" placeholder="******" required>
+
+        <label class="perfil-edit__label">Ingresa tu Nuevo Número</label>
+        <input class="perfil-edit__input" type="tel" name="tel" placeholder="+57 300 000 0000">
+
+        <button type="submit" class="btn btn--brand perfil-edit__cta">Actualizar los Datos</button>
+      </form>
+    </section>
+
+    <div id="toast" class="toast" aria-live="polite" aria-atomic="true"></div>
+  </main>
+
+  <script>
+document.addEventListener('DOMContentLoaded', () => {
+  const form  = document.getElementById('formEditar');
+  const toast = document.getElementById('toast');
+  if (!form || !toast) return;            // ← evita errores si algo falta
+
+  form.addEventListener('submit', async (e) => {
+    e.preventDefault();
+
+    /* ——— Envía los datos ——— */
+    const fd = new FormData(form);
+    let msg  = '⚠️ Error desconocido';
+    let ok   = false;
+
+    try {
+      const resp  = await fetch(form.action, {
+        method : 'POST',
+        headers: { 'X-Requested-With':'XMLHttpRequest',
+                   'Accept':'application/json' },
+        body   : new URLSearchParams(fd)
+      });
+
+      const data  = await resp.json().catch(()=>null);
+
+      if (resp.ok && data?.ok) {
+        ok  = true;
+        msg = data.message || 'Datos guardados';
+        form.reset();
+      } else {
+        msg = (data?.errors || [data?.message]).join(' • ') || 'No se pudo guardar';
+      }
+    } catch (err) {
+      console.error(err);
+      msg = '⚠️ No hay conexión con el servidor';
+    }
+
+    /* ——— Muestra el toast ——— */
+    toast.textContent = msg;
+    toast.style.background = ok ? '#e7f8ed' : '#ffe4e4';
+    toast.style.color      = ok ? '#276738' : '#b20000';
+    toast.classList.add('toast--show');
+    setTimeout(() => toast.classList.remove('toast--show'), 2500);
+  });
+});
+</script>
+</body>
+</html>

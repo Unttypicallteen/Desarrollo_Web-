@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Catálogo · NOVAPET</title>
+  <link rel="stylesheet" href="/css/catalogo.css" />
+</head>
+<body class="page-dashboard">
+
+  <!-- Header reutilizado -->
+  <header class="dash-top">
+    <div class="dash-top__inner">
+      <a class="dash-brand" href="/dashboard" aria-label="Inicio">
+        <img src="/img/logo.jpg" alt="NOVAPET" />
+      </a>
+
+      <div class="user">
+        <span class="user__hello">Hola,</span>
+        <button class="user__btn" id="userMenuBtn" aria-haspopup="true" aria-expanded="false">
+          <%= userName %>
+          <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7l5 6 5-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+        <nav class="user__menu" id="userMenu" aria-label="Menú de usuario">
+                    <a href="/perfil">Mi perfil</a>
+          <a href="/logout">Cerrar sesión</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <div class="dash-sep"></div>
+
+  <!-- Contenido del Catálogo -->
+  <main class="catalog">
+    <h1 class="catalog__title">Bienvenido a nuestro catálogo</h1>
+
+    <!-- Buscador + Tabs -->
+    <div class="catalog__toolbar">
+      <div class="catalog__search">
+        <input id="q" type="search" placeholder="Search" />
+        <span class="catalog__search-icon">🔍</span>
+      </div>
+
+      <div class="catalog__tabs" role="tablist">
+        <% categories.forEach(cat => { %>
+          <button class="catalog__tab <%= activeCategory === cat ? 'is-active' : '' %>" data-cat="<%= cat %>" role="tab">
+            <%= (cat === 'perros' ? 'Perros' : cat === 'gatos' ? 'Gatos' : 'Otros Animales') %>
+          </button>
+        <% }) %>
+      </div>
+    </div>
+
+    <!-- Layout con sidebar + grilla -->
+    <section class="catalog__layout">
+      <!-- Sidebar filtros -->
+      <aside class="catalog__filters">
+        <div class="filter__group">
+          <label class="filter__label">Keywords</label>
+          <select id="grade" class="filter__select">
+            <option value="">Todos</option>
+            <option value="concentrado">Concentrado</option>
+            <option value="premium">Premium</option>
+            <option value="otros">Juguetes / Otros</option>
+          </select>
+        </div>
+
+        <div class="filter__group">
+          <span class="filter__label">Edad</span>
+          <label class="filter__check"><input type="radio" name="age" value="" checked> Todos</label>
+          <label class="filter__check"><input type="radio" name="age" value="adulto"> Adulto</label>
+          <label class="filter__check"><input type="radio" name="age" value="cachorro"> Cachorro</label>
+        </div>
+
+        <div class="filter__group">
+          <label for="price" class="filter__label">Precio máx.</label>
+          <div class="filter__range">
+            <span>$0</span>
+            <input id="price" type="range" min="0" max="300000" step="10000" value="300000" />
+            <span>$300k</span>
+          </div>
+          <div class="filter__hint">Hasta: <strong id="priceVal">$300.000</strong></div>
+        </div>
+      </aside>
+
+      <!-- Grilla productos -->
+      <div class="catalog__grid" id="grid">
+        <% products.forEach(p => { %>
+          <article class="p" data-cat="<%= p.category %>" data-age="<%= p.age %>" data-grade="<%= p.grade %>" data-price="<%= p.price %>" data-name="<%= p.name.toLowerCase() %>">
+            <div class="p__img">
+              <img src="<%= p.img %>" alt="<%= p.name %>" />
+            </div>
+            <div class="p__title"><%= p.name %></div>
+            <div class="p__price">$<%= (p.price).toLocaleString('es-CO') %></div>
+
+            <form class="p__actions" action="/catalogo/reservar" method="post">
+              <input type="hidden" name="productId" value="<%= p.id %>">
+              <select name="qty" class="p__qty">
+                <option value="1">1</option>
+                <option value="2">2</option>
+                <option value="3">3</option>
+              </select>
+              <button class="btn btn--primary p__cta" type="submit">Reservar Producto</button>
+            </form>
+          </article>
+        <% }) %>
+      </div>
+      <div id="toast" class="toast" aria-live="polite" aria-atomic="true"></div>
+
+    </section>
+  </main>
+
+<script>
+  /* =========================
+     MENÚ USUARIO (igual dashboard)
+     ========================= */
+  (function () {
+    const btn  = document.getElementById('userMenuBtn');
+    const menu = document.getElementById('userMenu');
+    const user = btn?.closest('.user');
+    if (!btn || !menu || !user) return;
+
+    btn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      const open = user.classList.toggle('open');
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    });
+    menu.addEventListener('click', (e) => e.stopPropagation());
+    document.addEventListener('click', () => { user.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape') { user.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }});
+  })();
+
+  /* =========================
+     FILTROS CATÁLOGO (cliente)
+     ========================= */
+  (function () {
+    const grid  = document.getElementById('grid');
+    const tabs  = document.querySelectorAll('.catalog__tab');
+    const q     = document.getElementById('q');
+    const grade = document.getElementById('grade');
+    const price = document.getElementById('price');
+    const priceVal = document.getElementById('priceVal');
+    const ageRadios = document.querySelectorAll('input[name="age"]');
+
+    let state = {
+      cat: document.querySelector('.catalog__tab.is-active')?.dataset.cat || 'perros',
+      q: '',
+      grade: '',
+      age: '',
+      price: +price.value
+    };
+
+    const formatMoney = v => v.toLocaleString('es-CO');
+
+    const apply = () => {
+      [...grid.children].forEach(card => {
+        const c = card.dataset.cat;
+        const a = card.dataset.age;
+        const g = card.dataset.grade;
+        const p = +card.dataset.price;
+        const n = card.dataset.name;
+
+        const ok =
+          (c === state.cat) &&
+          (!state.age || state.age === a) &&
+          (!state.grade || state.grade === g) &&
+          (p <= state.price) &&
+          (!state.q || n.includes(state.q));
+
+        card.style.display = ok ? '' : 'none';
+      });
+    };
+
+    tabs.forEach(t => {
+      t.addEventListener('click', () => {
+        tabs.forEach(x => x.classList.remove('is-active'));
+        t.classList.add('is-active');
+        state.cat = t.dataset.cat;
+        apply();
+      });
+    });
+
+    q.addEventListener('input', () => { state.q = q.value.trim().toLowerCase(); apply(); });
+    grade.addEventListener('change', () => { state.grade = grade.value; apply(); });
+    ageRadios.forEach(r => r.addEventListener('change', () => {
+      state.age = document.querySelector('input[name="age"]:checked').value; apply();
+    }));
+    price.addEventListener('input', () => {
+      state.price = +price.value;
+      priceVal.textContent = `$${formatMoney(state.price)}`;
+      apply();
+    });
+
+    apply();
+  })();
+
+  /* =========================
+     TOAST Helper
+     ========================= */
+  function showToast(msg) {
+    const el = document.getElementById('toast');
+    if (!el) return;
+    el.textContent = msg;
+    el.classList.add('toast--show');
+    setTimeout(() => el.classList.remove('toast--show'), 3000);
+  }
+
+  /* =========================
+     RESERVA: fetch + JSON (Solución Problema 1)
+     ========================= */
+  (function attachReserveHandlers(){
+    // Evita adjuntar dos veces si este script se ejecuta más de una vez
+    if (window.__reserveHandlersAttached) return;
+    window.__reserveHandlersAttached = true;
+
+    document.querySelectorAll('.p__actions').forEach(form => {
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+
+        const btn = form.querySelector('.p__cta');
+        if (btn) btn.disabled = true; // evitar doble submit
+
+        const fd   = new FormData(form);
+        const card = form.closest('.p');
+        const name = card?.querySelector('.p__title')?.textContent?.trim() || 'Producto';
+        const qty  = form.querySelector('.p__qty')?.value || '1';
+
+        try {
+          const resp = await fetch('/catalogo/reservar', {
+            method: 'POST',
+            headers: {
+              // 👇 Estas cabeceras son la CLAVE para que el server devuelva JSON
+              'X-Requested-With': 'XMLHttpRequest',
+              'Accept': 'application/json',
+              'Content-Type': 'application/x-www-form-urlencoded;charset=UTF-8'
+            },
+            body: new URLSearchParams(fd) // -> application/x-www-form-urlencoded
+          });
+
+          if (!resp.ok) throw new Error('HTTP ' + resp.status);
+
+          // Si el server responde HTML por error, esto fallaría;
+          // con las cabeceras de arriba, responderá JSON y no caerá aquí.
+          const data = await resp.json();
+          showToast(data?.message || `✅ Has reservado ${qty} unidad(es) de “${name}”.`);
+        } catch (err) {
+          console.error(err);
+          showToast('⚠️ No se pudo completar la reserva. Intenta de nuevo.');
+        } finally {
+          if (btn) btn.disabled = false;
+        }
+      });
+    });
+  })();
+</script>
+
+</body>
+</html>

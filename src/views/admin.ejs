@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Panel admin · NOVAPET</title>
+
+  <!-- tu hoja base -->
+  <link rel="stylesheet" href="/css/menu.css" />
+  <!-- la hoja que contiene el booster que te pasé -->
+  <link rel="stylesheet" href="/css/admin.css" />
+</head>
+
+<body class="page-dashboard">
+  <!-- ---------- TOP (reutilizado) ---------- -->
+  <header class="dash-top">
+    <div class="dash-top__inner">
+      <a class="dash-brand" href="/dashboard"><img src="/img/logo.jpg" alt="NOVAPET" /></a>
+      <div class="user">
+        <span class="user__hello">Hola,</span>
+        <button id="userMenuBtn" class="user__btn" aria-haspopup="true" aria-expanded="false">
+          <%= userName %>
+          <svg width="14" height="14" viewBox="0 0 20 20"><path d="M5 7l5 6 5-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+        <nav id="userMenu" class="user__menu"><a href="/logout">Cerrar sesión</a></nav>
+      </div>
+    </div>
+  </header>
+  <div class="dash-sep"></div>
+
+  <!-- ---------- CONTENIDO ---------- -->
+  <main class="admin-wrap">
+    <h1 class="catalog__title">Panel de administración — <%= fechaHoy %></h1>
+
+    <!-- KPI CARDS -->
+    <section class="kpi-cards">
+      <article class="kpi-card">
+        <span class="kpi-card__num"><%= citasHoy.length %></span>
+        <span class="kpi-card__label">Citas hoy</span>
+      </article>
+
+      <article class="kpi-card">
+        <span class="kpi-card__num"><%= reservasHoy.length %></span>
+        <span class="kpi-card__label">Reservas hoy</span>
+      </article>
+
+      <article class="kpi-card">
+        <span class="kpi-card__num"><%= productos.filter(p=>p.stock<5).length %></span>
+        <span class="kpi-card__label">Productos con stock bajo</span>
+      </article>
+    </section>
+
+    <!-- Citas -->
+    <section class="admin-section">
+      <h2>Citas de hoy</h2>
+      <table class="table">
+        <thead><tr><th>Hora</th><th>Cliente</th><th>Mascota</th><th>Motivo</th><th>Veterinario</th></tr></thead>
+        <tbody>
+        <% citasHoy.forEach(c=>{ %>
+          <tr>
+            <td><%= c.hora %></td>
+            <td><%= c.cliente %></td>
+            <td><%= c.mascota %></td>
+            <td><%= c.motivo %></td>
+            <td><%= c.vet %></td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Reservas -->
+    <section class="admin-section">
+      <h2>Reservas de hoy</h2>
+      <table class="table">
+        <thead><tr><th>Producto</th><th>Cantidad</th><th>Cliente</th><th>Total</th></tr></thead>
+        <tbody>
+        <% reservasHoy.forEach(r=>{ %>
+          <tr>
+            <td><%= r.nombre %></td>
+            <td><%= r.qty %></td>
+            <td><%= r.cliente %></td>
+            <td>$<%= r.total.toLocaleString() %></td>
+          </tr>
+        <% }) %>
+        </tbody>
+      </table>
+    </section>
+
+    <!-- Inventario -->
+    <section class="admin-section">
+      <h2>Inventario — editar stock</h2>
+
+      <div class="stock-grid">
+        <% productos.forEach(p=>{ %>
+        <article class="stock-card" data-id="<%= p.id %>">
+          <% if (p.stock < 5){ %><span class="badge-low">Bajo stock</span><% } %>
+
+          <img src="<%= p.img %>" alt="<%= p.nombre %>" />
+
+          <h4><%= p.nombre %></h4>
+          <small>Stock actual: <strong class="stock-val"><%= p.stock %></strong></small>
+
+          <form class="stock-form">
+            <input type="number" name="stock" min="0" value="<%= p.stock %>" />
+            <button class="btn-save">Guardar</button>
+          </form>
+        </article>
+        <% }) %>
+      </div>
+    </section>
+
+    <div id="toast" class="toast" aria-live="polite"></div>
+  </main>
+
+  <!-- ---------- SCRIPTS ---------- -->
+  <script>
+  /* Menú user */
+  (()=>{
+    const b=document.getElementById('userMenuBtn'),
+          m=document.getElementById('userMenu'),
+          box=b?.closest('.user');
+    if(!b)return;
+    b.onclick=e=>{e.stopPropagation();const o=box.classList.toggle('open');b.ariaExpanded=o};
+    document.addEventListener('click',()=>box.classList.remove('open'));
+  })();
+
+  /* Toast helper */
+  const toast=document.getElementById('toast');
+  const showToast=msg=>{ toast.textContent=msg; toast.classList.add('toast--show');
+    setTimeout(()=>toast.classList.remove('toast--show'),2500); };
+
+  /* Guardar stock */
+  document.querySelectorAll('.stock-form').forEach(f=>{
+    f.addEventListener('submit',async e=>{
+      e.preventDefault();
+      const card=f.closest('.stock-card'),
+            id  =card.dataset.id,
+            val =f.stock.value;
+      try{
+        const r=await fetch(`/admin/productos/${id}/stock`,{
+          method:'PATCH',
+          headers:{'Content-Type':'application/x-www-form-urlencoded','X-Requested-With':'XMLHttpRequest'},
+          body:`stock=${encodeURIComponent(val)}`
+        });
+        const data=await r.json(); if(!r.ok||!data.ok) throw Error();
+        card.querySelector('.stock-val').textContent=val;
+
+        /* Pinta / quita badge de bajo stock */
+        if(val<5){
+          if(!card.querySelector('.badge-low')) card.insertAdjacentHTML('afterbegin','<span class="badge-low">Bajo stock</span>');
+        }else{
+          card.querySelector('.badge-low')?.remove();
+        }
+        showToast(data.message);
+      }catch{ showToast('Error al guardar'); }
+    });
+  });
+  </script>
+</body>
+</html>

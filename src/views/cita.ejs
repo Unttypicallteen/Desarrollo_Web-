@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Cita · NOVAPET</title>
+  <link rel="stylesheet" href="/css/cita.css" />
+</head>
+<body class="page-dashboard">
+  <!-- Header reutilizado -->
+  <header class="dash-top">
+    <div class="dash-top__inner">
+      <a class="dash-brand" href="/dashboard" aria-label="Inicio">
+        <img src="/img/logo.jpg" alt="NOVAPET" />
+      </a>
+      <div class="user">
+        <span class="user__hello">Hola,</span>
+        <button class="user__btn" id="userMenuBtn" aria-haspopup="true" aria-expanded="false">
+          <%= userName %>
+          <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7l5 6 5-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+        <nav class="user__menu" id="userMenu" aria-label="Menú de usuario">
+                    <a href="/perfil">Mi perfil</a>
+          <a href="/logout">Cerrar sesión</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <div class="dash-sep"></div>
+
+  <main class="cita">
+    <h1 class="cita__title"><%= h1 %></h1>
+
+    <section class="cita__wrap">
+      <figure class="cita__hero">
+        <img src="<%= hero %>" alt="" />
+      </figure>
+
+      <form class="cita__form" action="/cita/reservar" method="post" id="formCita">
+        <input type="hidden" name="tipo" value="<%= tipo %>" />
+
+        <label class="cita__label">Selecciona la especie</label>
+        <select class="cita__select" name="especie" required>
+          <option value="" selected disabled>Selecciona la especie</option>
+          <% especies.forEach(e => { %>
+            <option value="<%= e %>"><%= e %></option>
+          <% }) %>
+        </select>
+
+        <label class="cita__label"><%= labelTipo %></label>
+        <select class="cita__select" name="servicio" required>
+          <option value="" selected disabled><%= labelTipo %></option>
+          <% opcionesTipo.forEach(o => { %>
+            <option value="<%= o %>"><%= o %></option>
+          <% }) %>
+        </select>
+
+        <div class="cita__row">
+          <div class="cita__col">
+            <label class="cita__label">Día</label>
+            <input class="cita__select" type="date" name="dia" required />
+          </div>
+          <div class="cita__col">
+            <label class="cita__label">Hora</label>
+            <select class="cita__select" name="hora" required>
+              <option value="" selected disabled>Selecciona la hora</option>
+              <% horas.forEach(h => { %>
+                <option value="<%= h %>"><%= h %></option>
+              <% }) %>
+            </select>
+          </div>
+        </div>
+
+        <button class="btn btn--primary cita__cta" type="submit">Haz tu reserva</button>
+
+        <aside class="cita__note">
+          <strong>Recomendaciones</strong>
+          <p><%= recomendaciones %></p>
+        </aside>
+      </form>
+    </section>
+
+    <div id="toast" class="toast" aria-live="polite"></div>
+  </main>
+
+  <script>
+    // menú usuario (reutilizado)
+    (function () {
+      const btn  = document.getElementById('userMenuBtn');
+      const menu = document.getElementById('userMenu');
+      const user = btn?.closest('.user');
+      if (!btn || !menu || !user) return;
+      btn.addEventListener('click', e => { e.stopPropagation(); const open=user.classList.toggle('open'); btn.setAttribute('aria-expanded', open) });
+      document.addEventListener('click', () => user.classList.remove('open'));
+    })();
+
+    // Toast helper
+    function toast(msg){ const t=document.getElementById('toast'); t.textContent=msg; t.classList.add('toast--show'); setTimeout(()=>t.classList.remove('toast--show'),2500) }
+
+    // Enviar por fetch para confirmar sin recargar
+    document.getElementById('formCita')?.addEventListener('submit', async (e)=>{
+      e.preventDefault();
+      const fd = new FormData(e.target);
+const resp = await fetch('/cita/reservar', {
+  method: 'POST',
+  headers: {
+    'X-Requested-With': 'XMLHttpRequest',
+    'Accept': 'application/json',                         // 👈 importante
+    'Content-Type': 'application/x-www-form-urlencoded'  // 👈 explícalo
+  },
+  body: new URLSearchParams(fd)
+});
+
+      if(!resp.ok){ toast('⚠️ No se pudo reservar'); return; }
+      const data = await resp.json();
+      toast(data.message || '¡Cita reservada!');
+      e.target.reset();
+    });
+  </script>
+</body>
+</html>

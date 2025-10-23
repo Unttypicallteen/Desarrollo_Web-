@@ -1,0 +1,643 @@
+/* =========================================================
+   BASE / GLOBAL
+   ========================================================= */
+:root{
+  --bg:#F1E8D3;
+  --white:#FFFFFF;
+  --cream:#FDF6E9;
+  --stroke:#E6D9C4;
+  --text:#3A3A3A;
+  --muted:#6F6F6F;
+  --brand:#9C6A3B;
+  --brand-pressed:#865A31;
+}
+
+*{ box-sizing:border-box; }
+
+/* Login usa este centrado global; otras vistas lo anulan con .page-... */
+html, body{
+  height:100%;
+  margin:0;
+  color:var(--text);
+  font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;
+}
+
+/* el fondo beige y el centrado solo aplica en LOGIN */
+.page-index{
+  background:var(--bg);
+  display:flex;
+  justify-content:center;
+  align-items:center;
+  height:100vh;
+  overflow:hidden; /* sin scroll */
+}
+
+
+
+/* ------ Componentes compartidos ------ */
+.field{ margin-bottom:18px; }
+.field label{
+  display:block;
+  margin-bottom:6px;
+  color:#5B4A3A;
+  font-weight:600;
+  font-size:16px;
+  letter-spacing:.1px;
+}
+.field input{
+  width:100%;
+  height:48px;
+  padding:0 16px;
+  border:1px solid #E2D6C4;
+  border-radius:10px;
+  background:#fff;
+  outline:none;
+  font-size:16px;
+  box-shadow:inset 0 1px 2px rgba(0,0,0,.05);
+}
+.field input::placeholder{ color:#B7B7B7; }
+.field input:focus{
+  border-color:#B88A57;
+  box-shadow:0 0 0 4px rgba(184,138,87,.18);
+}
+
+.btn{
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  width:100%;
+  height:50px;
+  border:0;
+  border-radius:12px;
+  font-weight:600;
+  cursor:pointer;
+  font-size:16px;
+  letter-spacing:.2px;
+  transition:transform .1s ease-in-out, background .2s ease-in-out;
+}
+.btn--primary{
+  background:linear-gradient(180deg,#A37143 0%,#8F5F36 100%);
+  color:#fff;
+  box-shadow:0 2px 0 rgba(0,0,0,.15),0 8px 16px rgba(156,106,59,.25);
+}
+.btn--primary:hover{ background:#8F5F36; }
+.btn--primary:active{ transform:translateY(1px); }
+
+.btn-secondary{
+  background:#f7f2e6;
+  border:1px solid #E2D6C4;
+  color:#5B4A3A;
+  border-radius:12px;
+}
+
+.link{
+  color:#2A526A;
+  text-decoration:underline;
+  text-underline-offset:2px;
+  font-size:15px;
+}
+
+/* =========================================================
+   INDEX (LOGIN)
+   ========================================================= */
+.canvas{
+  width:1280px;            /* optimizado para que quepa sin scroll */
+  display:flex;
+  align-items:center;
+  justify-content:flex-start;
+  gap:56px;
+  padding-left:20px;
+}
+
+.brand{ width:680px; display:flex; justify-content:flex-start; }
+.brand__logo{
+  width:580px; height:580px;
+  border-radius:50%;
+  object-fit:cover;
+  overflow:hidden;
+  box-shadow:0 18px 36px rgba(0,0,0,.12);
+}
+
+.panel{
+  width:920px;
+  background:var(--white);
+  border:1px solid #EDE5D3;
+  border-radius:18px;
+  box-shadow:0 24px 64px rgba(0,0,0,.16);
+  padding:38px 42px;
+  display:flex; align-items:center; justify-content:center;
+}
+
+.login{
+  width:100%;
+  max-width:760px;
+  background:linear-gradient(180deg,#FDF6E9 0%,#FCF2E2 100%);
+  border:1px solid #EADFC8;
+  border-radius:16px;
+  box-shadow:0 1px 0 rgba(255,255,255,.7) inset, 0 4px 12px rgba(0,0,0,.06);
+  padding:30px 26px 20px;
+  font-size:16px;
+}
+
+.login__links{
+  margin-top:16px;
+  padding-top:18px;
+  border-top:1px solid #EADFC8;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:12px;
+}
+
+/* =========================================================
+   FORGOT (OLVIDÉ MI CONTRASEÑA)
+   ========================================================= */
+/* Anula el centrado global y permite scroll si lo necesita */
+/* ==== FORGOT: vista estática, sin scroll y más ancha ==== */
+.page-forgot{
+  height: 100vh;              /* ocupa toda la ventana */
+  overflow: hidden;           /* sin barra de desplazamiento */
+  display: flex;
+  align-items: center;        /* centrado vertical */
+  justify-content: center;    /* centrado horizontal del lienzo */
+  background: #ffffff;
+}
+
+/* Lienzo más grande y sin márgenes que causen scroll */
+.wrap-forgot{
+  width: 1400px;              /* antes 1200px */
+  /* margin: 80px auto;  <-- quitar */
+  margin: 0 auto;
+  padding: 8px 0;             /* un poco de “respiración” interna */
+  display: grid;
+  grid-template-columns: 500px 1fr; /* izquierda + derecha más amplia */
+  column-gap: 60px;
+  align-items: center;
+}
+
+/* Columna izquierda tal cual pero un poco más alta */
+.art-left{
+  display: grid;
+  grid-template-rows: 300px 300px; /* más altas sin desbordar */
+  row-gap: 28px;
+}
+.art-left img{
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  border-radius: 12px;
+  box-shadow: 0 6px 14px rgba(0,0,0,.05);
+}
+
+/* Panel beige más grande y alto, sin empujar el layout */
+.forgot-panel{
+  background: #E9DCC1;
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  padding: 36px 36px 28px;
+  box-shadow: 0 18px 36px rgba(0,0,0,.12);
+  display: grid;
+  grid-template-rows: 180px 1fr;  /* más aire para el logo */
+  align-items: start;
+  justify-items: center;
+  height: 480px;                  /* más alto y estable */
+}
+
+/* Logo ligeramente más arriba y separado de la tarjeta */
+.forgot-logo{
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 8px 18px rgba(0,0,0,.10);
+  margin-top: -6px;
+  margin-bottom: 18px;
+}
+
+/* Tarjeta un toque más ancha para equilibrar */
+.forgot-card{
+  width: 760px;                   /* antes 680 / 700 */
+  background: #fff;
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  padding: 20px 22px;
+  box-shadow: 0 2px 6px rgba(0,0,0,.06);
+  align-self: start;
+  justify-self: center;
+}
+
+/* Botones perfectamente alineados (misma altura) */
+.btn-row{
+  display: flex;
+  gap: 16px;
+  margin-top: 12px;
+  align-items: stretch;
+}
+.btn, .btn-secondary{
+  height: 50px;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ===========================
+   RESET (maqueta final)
+   =========================== */
+
+/* pantalla fija sin scroll */
+.page-reset{
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+
+}
+
+/* lienzo general */
+.reset-wrap{
+  width: 1500px;                       /* ocupa más espacio horizontal */
+  display: grid;
+  grid-template-columns: 520px 1fr;    /* izq: tarjetas | der: panel */
+  column-gap: 70px;
+  align-items: center;
+}
+
+/* columna izquierda: TARJETAS BLANCAS con imagen dentro */
+.reset-art{
+  display: grid;
+  grid-template-rows: 240px 240px;     /* dos tarjetas iguales */
+  row-gap: 80px;                       /* separación grande como en el mock */
+}
+
+.reset-art .art-card{
+  background: #fff;
+  border-radius: 18px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.12);
+  padding: 26px 32px;                  /* marco blanco alrededor del dibujo */
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.reset-art .art-card img{
+  max-width: 100%;
+  max-height: 240px;                   /* ilos no tocan bordes */
+  height: auto;
+  display: block;
+}
+
+/* panel beige de la derecha */
+.reset-panel{
+  background: #E9DCC1;
+  border: 1px solid var(--stroke);
+  border-radius: 14px;
+  box-shadow: 0 18px 36px rgba(0,0,0,.12);
+  height: 540px;                       /* más alto para respirar */
+  padding: 28px 48px 34px;
+  display: grid;
+  grid-template-rows: 150px 1fr;       /* fila logo + fila tarjeta */
+  justify-items: center;
+  align-items: start;
+}
+
+/* logo centrado arriba */
+.reset-logo{
+  width: 150px;
+  height: 150px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 10px 22px rgba(0,0,0,.12);
+  margin-top: -8px;                    /* lo sube un pelín */
+}
+
+/* tarjeta blanca con los campos */
+.reset-card{
+  width: 700px;                        /* ancho exacto visual del mock */
+  max-width: 700px;
+  background: #fff;
+  border: 1px solid var(--stroke);
+  border-radius: 12px;
+  box-shadow: 0 2px 6px rgba(0,0,0,.06);
+  padding: 24px 28px;
+}
+
+.reset-card .field{ margin-bottom: 16px; }
+.reset-card .field input{
+  height: 54px;                        /* campos altos */
+  font-size: 16px;
+  padding: 0 16px;
+}
+
+.reset-card .hint{
+  margin: 8px 2px 16px;
+  font-size: 14px;
+  color: var(--muted);
+  line-height: 1.35;
+}
+
+/* botón a todo el ancho, alineado */
+.reset-card .btn-row{
+  display: grid;
+  grid-template-columns: 1fr;          /* un solo botón, full width */
+}
+
+.reset-card .btn--primary{
+  height: 54px;
+  font-size: 16px;
+  border-radius: 12px;
+}
+
+/* ===========================
+   REGISTER (versión compacta igual a RESET)
+   =========================== */
+.page-register{
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #ffffff;
+}
+
+/* Lienzo general más angosto */
+.register-wrap{
+  width: 1300px;                     /* antes 1500px */
+  display: grid;
+  grid-template-columns: 480px 1fr;  /* menos ancho en la izquierda */
+  column-gap: 60px;
+  align-items: center;
+}
+
+/* Tarjetas de ilustraciones más pequeñas */
+.register-art{
+  display: grid;
+  grid-template-rows: 210px 210px;   /* más compactas */
+  row-gap: 60px;
+}
+.register-art .art-card{
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 8px 20px rgba(0,0,0,.10);
+  padding: 20px 26px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.register-art .art-card img{
+  max-width: 100%;
+  max-height: 200px;
+  height: auto;
+  display: block;
+}
+
+/* Panel beige más estrecho */
+.register-panel{
+  background: #E9DCC1;
+  border: 1px solid var(--stroke);
+  border-radius: 14px;
+  box-shadow: 0 18px 36px rgba(0,0,0,.12);
+  height: 600px;                     /* más bajo */
+  padding: 24px 50px 28px;
+  display: grid;
+  grid-template-rows: 100px 1fr;     /* logo + tarjeta */
+  justify-items: center;
+  align-items: start;
+}
+
+/* Logo centrado, igual escala */
+.register-logo{
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 10px 22px rgba(0,0,0,.12);
+  margin-top: -6px;
+}
+
+/* Tarjeta del formulario más ajustada */
+.register-card{
+  width: 650px;                      /* antes 700–800 */
+  background: #fff;
+  border: 1px solid var(--stroke);
+  border-radius: 10px;
+  box-shadow: 0 2px 6px rgba(0,0,0,.06);
+  padding: 20px 26px;
+}
+
+/* Campos y botón más compactos */
+.register-card .field{ margin-bottom: 14px; }
+.register-card .field input{
+  height: 50px;
+  font-size: 15px;
+  padding: 0 14px;
+}
+.register-card .btn-row{
+  display: grid;
+  grid-template-columns: 1fr;
+  margin-top: 10px;
+}
+.register-card .btn--primary{
+  height: 50px;
+  font-size: 15px;
+  border-radius: 10px;
+}
+
+/* ===========================
+   DASHBOARD – EXACTO COMO EL MOCK
+   =========================== */
+
+/* Pantalla fija sin scroll */
+.page-dashboard{
+  background: var(--bg);        /* beige del sistema (#F1E8D3) */
+  height: 100vh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Top (logo + saludo) */
+/* ====== TOP BAR (full-width blanco, sticky) ====== */
+.dash-top{
+  position: sticky;        /* se queda arriba al hacer scroll */
+  top: 0;
+  z-index: 1000;
+  width: 100%;
+  background: #fff;        /* franja blanca a todo lo ancho */
+  box-shadow: 0 2px 8px rgba(0,0,0,.08);
+}
+
+/* contenedor interno centrado */
+.dash-top__inner{
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 12px 16px;
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: center;
+}
+
+/* logo */
+.dash-brand img{
+  width: 64px; height: 64px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 6px 14px rgba(0,0,0,.10);
+}
+
+/* bloque usuario (derecha) */
+.user{
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: #4b4b4b;
+}
+.user__hello{ opacity:.9; }
+
+/* botón que abre el menú */
+.user__btn{
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 12px;
+  background: #f7f7f7;
+  border: 1px solid #e7e7e7;
+  border-radius: 10px;
+  font-weight: 600;
+  cursor: pointer;
+}
+.user__btn:hover{ background:#f0f0f0; }
+
+/* menú flotante */
+.user__menu{
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  min-width: 180px;
+  background: #fff;
+  border: 1px solid #eee;
+  border-radius: 10px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.12);
+  padding: 8px;
+  display: none;               /* oculto por defecto */
+}
+.user__menu a,
+.user__menu button{
+  display: block;
+  width: 100%;
+  text-align: left;
+  padding: 10px 12px;
+  border-radius: 8px;
+  border: 0;
+  background: transparent;
+  color: #333;
+  font-weight: 600;
+  cursor: pointer;
+}
+.user__menu a:hover,
+.user__menu button:hover{
+  background: #f6f6f6;
+}
+
+/* estado abierto */
+.user.open #userMenu{
+  display: block;
+}
+
+/* (opcional) separador blanco fino debajo de la barra para reforzar */
+.dash-sep{
+  height: 10px;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0,0,0,.06);
+}
+
+.dash-brand img{
+  width: 60px; height: 60px;
+  border-radius: 50%;
+  object-fit: cover;
+  box-shadow: 0 6px 14px rgba(0,0,0,.10);
+}
+.dash-greet{
+  justify-self: end;
+  text-align: right;
+  color: #4b4b4b;
+  line-height: 1.2;
+  font-size: 14px;
+}
+
+
+/* Lienzo: sin fondo ni sombras */
+.dash-wrap{
+  width: 1200px;
+  margin: 22px auto 0;
+  background: transparent !important;
+  box-shadow: none !important;
+  border-radius: 0 !important;
+  padding: 0;
+}
+
+/* Título grande centrado como en el mock */
+.dash-title{
+  margin: 0 0 24px;
+  font-size: 64px;
+  font-weight: 800;
+  line-height: 1.05;
+  color: #111;
+  text-align: center;
+}
+
+/* Grid de 3 tarjetas con separación justa */
+.dash-grid{
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  column-gap: 70px;             /* separación amplia entre cards */
+  row-gap: 0;
+  margin-top: 8px;
+}
+
+/* Tarjeta blanca con sombra suave */
+.dash-card{
+  background: #fff;
+  border: 1px solid var(--stroke);
+  border-radius: 14px;
+  box-shadow: 0 10px 24px rgba(0,0,0,.10);
+  padding: 20px 20px 16px;
+  display: grid;
+  grid-template-rows: auto 1fr auto;
+  align-items: start;
+  text-align: center;
+}
+
+/* Título de cada tarjeta */
+.dash-card__title{
+  margin: 2px 0 10px;
+  font-size: 24px;               /* ajustado como en la captura */
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Imagen dentro de la tarjeta (más compacta) */
+.dash-card__media{
+  display: grid; place-items: center;
+  padding: 6px 0 12px;
+}
+.dash-card__media img{
+  max-width: 62%;
+  max-height: 130px;
+  height: auto;
+  display: block;
+}
+
+/* Botón estrecho como en el mock */
+.dash-card__btn{
+  width: 180px;                  /* ancho fijo del botón */
+  justify-self: center;
+  height: 36px;
+  border-radius: 10px;
+  font-weight: 700;
+  font-size: 14px;
+  line-height: 36px;
+}

@@ -1,0 +1,133 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mis reservas · NOVAPET</title>
+  <link rel="stylesheet" href="/css/menu.css" />
+</head>
+<body class="page-dashboard">
+  <% /* ------------- TOP BAR (idéntico) ------------- */ %>
+  <header class="dash-top">
+    <div class="dash-top__inner">
+      <a class="dash-brand" href="/dashboard"><img src="/img/logo.jpg" alt="NOVAPET"></a>
+      <div class="user">
+        <span class="user__hello">Hola,</span>
+        <button class="user__btn" id="userMenuBtn" aria-haspopup="true" aria-expanded="false">
+          <%= userName %><svg width="14" height="14" viewBox="0 0 20 20"><path d="M5 7l5 6 5-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+        <nav class="user__menu" id="userMenu">
+          <a href="/perfil/info">Mi perfil</a>
+          <a href="/logout">Cerrar sesión</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+  <div class="dash-sep"></div>
+
+  <main class="servicios">
+    <h1 class="servicios__title">Bienvenido a nuestro catalogo</h1>
+
+    <!-- ---------- TABS ---------- -->
+    <div class="reservas__tabs">
+      <button class="reservas__tab is-active" data-pane="reservas">Reservas</button>
+      <button class="reservas__tab"           data-pane="citas">Citas</button>
+        <button class="reservas__tab"           data-pane="historial">Historial</button>
+    </div>
+
+    <!-- ---------- PANE: Productos reservados ---------- -->
+    <section class="reservas__pane is-active" id="pane-reservas">
+      <div class="reservas__grid">
+        <% reservas.forEach(r => { %>
+        <article class="servicio reserva-card" data-id="<%= r.id %>">
+          <div class="servicio__media"><img src="<%= r.img %>" alt="<%= r.nombre %>"></div>
+          <div class="servicio__body">
+            <h3><%= r.nombre %></h3>
+            <p>$<%= r.precio.toLocaleString() %></p>
+            <p>Cantidad <%= r.qty %></p>
+            <p>Fecha de Expiración <%= r.expira %></p>
+            <form class="cancel-form"><button class="btn btn--primary btn--small">Cancelar Reserva</button></form>
+          </div>
+        </article>
+        <% }) %>
+      </div>
+    </section>
+
+    <!-- ---------- PANE: Citas ---------- -->
+    <section class="reservas__pane" id="pane-citas">
+      <div class="reservas__grid">
+        <% citas.forEach(c => { %>
+        <article class="servicio reserva-card" data-id="<%= c.id %>">
+          <div class="servicio__media"><img src="<%= c.img %>" alt="<%= c.titulo %>"></div>
+          <div class="servicio__body">
+            <h3><%= c.titulo %></h3>
+            <p>Mascota: <%= c.mascota %></p>
+            <p><%= c.fecha %> — <%= c.hora %>h</p>
+            <form class="cancel-form"><button class="btn btn--primary btn--small">Cancelar Cita</button></form>
+          </div>
+        </article>
+        <% }) %>
+      </div>
+    </section>
+ <!-- ---------- PANE: Historial ---------- -->
+<section class="reservas__pane" id="pane-historial">
+  <div class="reservas__grid">
+    <% historial.forEach(h => { %>
+      <article class="servicio reserva-card--hist estado-<%= h.estado %>">
+        <div class="servicio__media">
+          <img src="<%= h.img %>" alt="">
+        </div>
+
+        <div class="servicio__body">
+          <div class="estado-badge"><%= h.estado %></div> <!-- ← NUEVO -->
+          <h3><%= h.detalle %></h3>
+          <p>Mascota: <%= h.mascota %></p>
+          <p><%= h.fecha %></p>
+        </div>
+      </article>
+    <% }) %>
+  </div>
+</section>
+
+
+    <div id="toast" class="toast" aria-live="polite"></div>
+  </main>
+
+  <script>
+  /* -------- Menú usuario -------- */
+  (()=>{
+    const b=document.getElementById('userMenuBtn'), m=document.getElementById('userMenu'), box=b?.closest('.user');
+    if(!b||!m||!box) return;
+    b.onclick=e=>{e.stopPropagation();const o=box.classList.toggle('open');b.ariaExpanded=o};
+    document.addEventListener('click',()=>box.classList.remove('open'));
+  })();
+
+  /* -------- Tabs -------- */
+  document.querySelectorAll('.reservas__tab').forEach(tab=>{
+    tab.addEventListener('click',()=>{
+      document.querySelector('.reservas__tab.is-active')?.classList.remove('is-active');
+      tab.classList.add('is-active');
+      const pane='pane-'+tab.dataset.pane;
+      document.querySelectorAll('.reservas__pane').forEach(p=>p.classList.toggle('is-active',p.id===pane));
+    });
+  });
+
+  /* -------- Cancelar (fetch → toast) -------- */
+  const toast = document.getElementById('toast');
+  document.querySelectorAll('.cancel-form').forEach(f=>{
+    f.addEventListener('submit', async e=>{
+      e.preventDefault();
+      const card=f.closest('.reserva-card'), id=card.dataset.id;
+      try{
+        const r=await fetch('/perfil/reserva/cancelar',{method:'POST',
+          headers:{'Content-Type':'application/x-www-form-urlencoded','X-Requested-With':'XMLHttpRequest'},
+          body:`id=${encodeURIComponent(id)}`});
+        const data=await r.json(); if(!r.ok||!data.ok) throw new Error();
+        card.remove(); toast.textContent=data.message;
+      }catch{ toast.textContent='No se pudo cancelar'; }
+      toast.classList.add('toast--show'); setTimeout(()=>toast.classList.remove('toast--show'),2500);
+    });
+  });
+  </script>
+</body>
+</html>

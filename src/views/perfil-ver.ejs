@@ -1,0 +1,94 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Mi perfil · NOVAPET</title>
+  <link rel="stylesheet" href="/css/perfil.css" />
+</head>
+<body class="page-dashboard">
+  <!-- Header -->
+  <header class="dash-top">
+    <div class="dash-top__inner">
+      <a class="dash-brand" href="/dashboard" aria-label="Inicio">
+        <img src="/img/logo.jpg" alt="NOVAPET" />
+      </a>
+      <div class="user">
+        <span class="user__hello">Hola,</span>
+        <button class="user__btn" id="userMenuBtn" aria-haspopup="true" aria-expanded="false">
+          <%= userName %>
+          <svg width="14" height="14" viewBox="0 0 20 20" aria-hidden="true"><path d="M5 7l5 6 5-6" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        </button>
+        <nav class="user__menu" id="userMenu" aria-label="Menú de usuario">
+          <a href="/perfil">Menú de perfil</a>
+          <a href="/logout">Cerrar sesión</a>
+        </nav>
+      </div>
+    </div>
+  </header>
+
+  <main class="perfilv">
+    <h1 class="perfilv__title">Mi perfil</h1>
+
+    <!-- Cabecera del perfil -->
+    <section class="perfilv__header card">
+      <div class="perfilv__avatar">
+        <img src="<%= user.avatar %>" alt="<%= user.nombre %>" />
+      </div>
+      <div class="perfilv__info">
+        <h2 class="perfilv__name"><%= user.nombre %></h2>
+        <ul class="perfilv__meta">
+          <li><strong>Correo:</strong> <%= user.email %></li>
+          <li><strong>Teléfono:</strong> <%= user.telefono %></li>
+          </ul>
+        <div class="perfilv__actions">
+          <a href="/perfil/editar" class="btn btn--primary">Editar perfil</a>
+        </div>
+      </div>
+      <div class="perfilv__audit">
+        <span>Creado: <strong><%= user.creado %></strong></span>
+        <span>Actualizado: <strong><%= user.actualizado %></strong></span>
+      </div>
+    </section>
+
+    <!-- Mascotas -->
+    <section class="perfilv__section">
+      <div class="perfilv__section-head">
+        <h3>Mis mascotas</h3>
+      </div>
+
+      <div class="perfilv__pets">
+        <% mascotas.forEach(m => { %>
+          <article class="pet card">
+            <div class="pet__media">
+              <img src="<%= m.foto %>" alt="<%= m.nombre %>" />
+            </div>
+            <div class="pet__body">
+              <h4 class="pet__name"><%= m.nombre %></h4>
+              <p class="pet__meta"><%= m.especie %> — <%= m.raza %></p>
+              <p class="pet__age"><%= m.edad %></p>
+            </div>
+          </article>
+        <% }) %>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // menú usuario
+    (function () {
+      const btn  = document.getElementById('userMenuBtn');
+      const menu = document.getElementById('userMenu');
+      const user = btn?.closest('.user');
+      if (!btn || !menu || !user) return;
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const open = user.classList.toggle('open');
+        btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      });
+      menu.addEventListener('click', (e)=>e.stopPropagation());
+      document.addEventListener('click', ()=>{ user.classList.remove('open'); btn.setAttribute('aria-expanded','false'); });
+    })();
+  </script>
+</body>
+</html>
